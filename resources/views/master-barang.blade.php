@@ -1,659 +1,515 @@
+
 @extends('layouts.app')
 
-@section('title', 'Master Data Barang | iPos Web')
+@section('title', 'Master Barang | iPos Web')
 @section('breadcrumb', 'Master Data / Barang')
 @section('page_heading', 'Master Data Barang')
 
 @section('content')
 
-<style>
-    .inventory-page {
-        color: #334155;
-    }
-
-    .inventory-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 15px;
-        margin-bottom: 22px;
-        flex-wrap: wrap;
-    }
-
-    .inventory-heading p {
-        color: #8291a3;
-        font-size: 13px;
-        margin-top: 6px;
-    }
-
-    .primary-btn {
-        border: 0;
-        background: #2563eb;
-        color: white;
-        padding: 11px 17px;
-        border-radius: 6px;
-        cursor: pointer;
-        font-size: 12px;
-        font-weight: 600;
-    }
-
-    .primary-btn:hover {
-        background: #1d4ed8;
-    }
-
-    .inventory-stats {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 14px;
-        margin-bottom: 22px;
-    }
-
-    .inventory-stat {
-        background: white;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        padding: 17px;
-    }
-
-    .inventory-stat small {
-        color: #8998a9;
-        font-size: 11px;
-    }
-
-    .inventory-stat h2 {
-        margin-top: 9px;
-        font-size: 22px;
-    }
-
-    .inventory-panel {
-        background: white;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        overflow: hidden;
-    }
-
-    .inventory-toolbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 17px;
-        gap: 12px;
-        flex-wrap: wrap;
-        border-bottom: 1px solid #e2e8f0;
-    }
-
-    .inventory-toolbar input,
-    .inventory-toolbar select {
-        border: 1px solid #dce3ec;
-        padding: 10px 12px;
-        border-radius: 6px;
-        font-size: 12px;
-        outline: none;
-        background: white;
-    }
-
-    .inventory-toolbar input {
-        width: 260px;
-        max-width: 100%;
-    }
-
-    .inventory-toolbar input:focus,
-    .inventory-toolbar select:focus {
-        border-color: #3b82f6;
-    }
-
-    .table-wrapper {
-        width: 100%;
-        overflow-x: auto;
-    }
-
-    .inventory-table {
-        border-collapse: collapse;
-        width: 100%;
-        min-width: 850px;
-        text-align: left;
-    }
-
-    .inventory-table th {
-        background: #f8fafc;
-        color: #718096;
-        font-size: 11px;
-        padding: 14px;
-        white-space: nowrap;
-    }
-
-    .inventory-table td {
-        border-top: 1px solid #edf0f4;
-        padding: 15px 14px;
-        font-size: 12px;
-        white-space: nowrap;
-    }
-
-    .inventory-table tbody tr:hover {
-        background: #f8fbff;
-    }
-
-    .item-name {
-        font-weight: 600;
-        color: #334155;
-    }
-
-    .item-code {
-        color: #94a3b8;
-        font-size: 10px;
-        margin-top: 5px;
-    }
-
-    .stock-badge {
-        background: #dcfce7;
-        color: #15803d;
-        padding: 5px 9px;
-        border-radius: 20px;
-        font-size: 10px;
-    }
-
-    .delete-btn {
-        background: #fff1f2;
-        color: #e11d48;
-        border: 0;
-        border-radius: 5px;
-        padding: 7px 10px;
-        cursor: pointer;
-        font-size: 11px;
-    }
-
-    .delete-btn:hover {
-        background: #ffe4e6;
-    }
-
-    .table-footer {
-        border-top: 1px solid #e2e8f0;
-        padding: 15px;
-        font-size: 11px;
-        color: #94a3b8;
-    }
-
-    .modal-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 100;
-        background: rgba(15, 23, 42, .55);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 15px;
-    }
-
-    .modal-overlay[hidden] {
-        display: none;
-    }
-
-    .modal-box {
-        background: white;
-        width: 100%;
-        max-width: 560px;
-        border-radius: 10px;
-        overflow: hidden;
-        box-shadow: 0 15px 40px rgba(0, 0, 0, .15);
-    }
-
-    .modal-header {
-        padding: 20px;
-        border-bottom: 1px solid #e2e8f0;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .modal-header h2 {
-        font-size: 16px;
-    }
-
-    .close-btn {
-        border: 0;
-        background: transparent;
-        font-size: 23px;
-        cursor: pointer;
-        color: #64748b;
-    }
-
-    .item-form {
-        padding: 20px;
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 16px;
-    }
-
-    .form-group {
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-    }
-
-    .form-group.full {
-        grid-column: 1 / -1;
-    }
-
-    .form-group label {
-        font-size: 11px;
-        font-weight: 600;
-        color: #64748b;
-    }
-
-    .form-group input,
-    .form-group select {
-        border: 1px solid #dce3ec;
-        padding: 11px;
-        border-radius: 6px;
-        font-size: 12px;
-        min-width: 0;
-    }
-
-    .modal-footer {
-        grid-column: 1 / -1;
-        display: flex;
-        justify-content: flex-end;
-        gap: 10px;
-        padding-top: 12px;
-        border-top: 1px solid #e2e8f0;
-    }
-
-    .cancel-btn {
-        background: #f1f5f9;
-        border: 0;
-        border-radius: 6px;
-        padding: 10px 15px;
-        cursor: pointer;
-    }
-
-    @media(max-width: 600px) {
-        .inventory-stats {
-            grid-template-columns: 1fr;
+    <style>
+        .item-page {
+            color: #334155;
         }
 
-        .item-form {
-            grid-template-columns: 1fr;
+        .item-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 22px;
         }
 
-        .form-group.full,
-        .modal-footer {
-            grid-column: 1;
+        .item-heading p {
+            color: #8291a3;
+            font-size: 13px;
+            margin-top: 5px;
         }
-    }
-</style>
 
-<div class="inventory-page">
+        .primary-btn,
+        .secondary-btn,
+        .danger-btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            border: 0;
+            border-radius: 7px;
+            padding: 10px 14px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
 
-    <div class="inventory-heading">
-        <div>
-            <p>Pengelolaan informasi produk dan persediaan toko.</p>
-        </div>
+        .primary-btn {
+            background: #2563eb;
+            color: white;
+        }
 
-        <button class="primary-btn" type="button" onclick="openModal()">
-            + Tambah Barang
-        </button>
-    </div>
+        .primary-btn:hover {
+            background: #1d4ed8;
+        }
 
-    <div class="inventory-stats">
+        .secondary-btn {
+            background: #eef2f7;
+            color: #334155;
+        }
 
-        <div class="inventory-stat">
-            <small>Total Barang (Demo)</small>
-            <h2 id="totalItems">3</h2>
-        </div>
+        .danger-btn {
+            background: #fff1f2;
+            color: #be123c;
+        }
 
-        <div class="inventory-stat">
-            <small>Kategori (Demo)</small>
-            <h2 id="totalCategories">2</h2>
-        </div>
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
 
-        <div class="inventory-stat">
-            <small>Barang Ditampilkan</small>
-            <h2 id="visibleItems">3</h2>
-        </div>
+        .stat,
+        .panel {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+        }
 
-    </div>
+        .stat {
+            padding: 18px;
+        }
 
-    <div class="inventory-panel">
+        .stat small {
+            color: #8291a3;
+            font-size: 11px;
+        }
 
-        <div class="inventory-toolbar">
+        .stat strong {
+            display: block;
+            margin-top: 8px;
+            font-size: 23px;
+        }
 
-            <input type="search" id="searchItem" placeholder="Cari kode atau nama barang...">
+        .panel {
+            overflow: hidden;
+        }
 
-            <select id="categoryFilter">
-                <option value="">Semua Kategori</option>
-                <option value="Makanan">Makanan</option>
-                <option value="Minuman">Minuman</option>
-            </select>
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
 
-        </div>
+        .filter-form {
+            display: flex;
+            flex: 1;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
 
-        <div class="table-wrapper">
+        .filter-form input,
+        .filter-form select {
+            min-height: 39px;
+            min-width: 0;
+            padding: 9px 11px;
+            border: 1px solid #dce3ec;
+            border-radius: 6px;
+            background: white;
+            font: inherit;
+            font-size: 12px;
+        }
 
-            <table class="inventory-table">
+        .filter-form input {
+            width: 260px;
+            max-width: 100%;
+        }
 
-                <thead>
-                    <tr>
-                        <th>NO</th>
-                        <th>KODE / NAMA BARANG</th>
-                        <th>BARCODE</th>
-                        <th>SATUAN</th>
-                        <th>HARGA BELI</th>
-                        <th>HARGA JUAL</th>
-                        <th>STOK</th>
-                        <th>KATEGORI</th>
-                        <th>AKSI</th>
-                    </tr>
-                </thead>
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
 
-                <tbody id="itemTable">
+        table {
+            width: 100%;
+            min-width: 1050px;
+            border-collapse: collapse;
+            text-align: left;
+        }
 
-                    <tr data-category="Makanan">
-                        <td>1</td>
-                        <td>
-                            <div class="item-name">Kopi Bubuk 200gr</div>
-                            <div class="item-code">BRG-001</div>
-                        </td>
-                        <td>899000001</td>
-                        <td>PCS</td>
-                        <td>18000</td>
-                        <td>24000</td>
-                        <td><span class="stock-badge">25</span></td>
-                        <td>Makanan</td>
-                        <td>
-                            <button class="delete-btn" onclick="deleteItem(this)">
-                                Hapus
-                            </button>
-                        </td>
-                    </tr>
+        th {
+            padding: 13px;
+            background: #f8fafc;
+            color: #718096;
+            font-size: 10px;
+            white-space: nowrap;
+        }
 
-                    <tr data-category="Makanan">
-                        <td>2</td>
-                        <td>
-                            <div class="item-name">Gula Pasir 1kg</div>
-                            <div class="item-code">BRG-002</div>
-                        </td>
-                        <td>899000002</td>
-                        <td>PCS</td>
-                        <td>14000</td>
-                        <td>17000</td>
-                        <td><span class="stock-badge">40</span></td>
-                        <td>Makanan</td>
-                        <td>
-                            <button class="delete-btn" onclick="deleteItem(this)">
-                                Hapus
-                            </button>
-                        </td>
-                    </tr>
+        td {
+            padding: 13px;
+            border-top: 1px solid #edf0f4;
+            font-size: 12px;
+            white-space: nowrap;
+        }
 
-                    <tr data-category="Minuman">
-                        <td>3</td>
-                        <td>
-                            <div class="item-name">Teh Celup</div>
-                            <div class="item-code">BRG-003</div>
-                        </td>
-                        <td>899000003</td>
-                        <td>BOX</td>
-                        <td>8000</td>
-                        <td>11000</td>
-                        <td><span class="stock-badge">12</span></td>
-                        <td>Minuman</td>
-                        <td>
-                            <button class="delete-btn" onclick="deleteItem(this)">
-                                Hapus
-                            </button>
-                        </td>
-                    </tr>
+        tbody tr:hover {
+            background: #f8fbff;
+        }
 
-                </tbody>
+        .item-code {
+            color: #94a3b8;
+            font-size: 10px;
+            margin-top: 4px;
+        }
 
-            </table>
+        .item-name {
+            font-weight: 600;
+        }
 
-        </div>
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+        }
 
-        <div class="table-footer">
-            Data di atas merupakan data contoh, bukan data asli iPos.
-            <span id="resultInfo"></span>
-        </div>
+        .status-active {
+            background: #dcfce7;
+            color: #15803d;
+        }
 
-    </div>
+        .status-inactive {
+            background: #f1f5f9;
+            color: #64748b;
+        }
 
-</div>
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
 
-<!-- MODAL TAMBAH BARANG -->
+        .actions form {
+            margin: 0;
+        }
 
-<div class="modal-overlay" id="itemModal" hidden>
+        .actions a,
+        .actions button {
+            font-size: 11px;
+        }
 
-    <div class="modal-box">
+        .alert {
+            margin-bottom: 16px;
+            padding: 12px 15px;
+            border-radius: 7px;
+            font-size: 12px;
+        }
 
-        <div class="modal-header">
-            <h2>Tambah Barang</h2>
+        .alert-success {
+            color: #166534;
+            background: #dcfce7;
+        }
 
-            <button type="button" class="close-btn" onclick="closeModal()">
-                &times;
-            </button>
-        </div>
+        .alert-error {
+            color: #991b1b;
+            background: #fee2e2;
+        }
 
-        <form class="item-form" id="itemForm">
+        .empty-state {
+            padding: 45px 15px;
+            color: #8291a3;
+            text-align: center;
+        }
 
-            <div class="form-group">
-                <label>Kode Barang</label>
-                <input type="text" id="itemCode" placeholder="BRG-004" required>
-            </div>
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 15px;
+            border-top: 1px solid #e2e8f0;
+            color: #64748b;
+            font-size: 12px;
+        }
 
-            <div class="form-group">
-                <label>Barcode</label>
-                <input type="text" id="itemBarcode" placeholder="Nomor barcode">
-            </div>
+        .pagination-links {
+            display: flex;
+            gap: 7px;
+        }
 
-            <div class="form-group full">
-                <label>Nama Barang</label>
-                <input type="text" id="itemName" placeholder="Masukkan nama barang" required>
-            </div>
+        .pagination-links a,
+        .pagination-links span {
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            text-decoration: none;
+            color: #334155;
+        }
 
-            <div class="form-group">
-                <label>Satuan</label>
-                <input type="text" id="itemUnit" placeholder="PCS" required>
-            </div>
+        .pagination-links .disabled {
+            opacity: .4;
+        }
 
-            <div class="form-group">
-                <label>Kategori</label>
-                <select id="itemCategory" required>
-                    <option value="Makanan">Makanan</option>
-                    <option value="Minuman">Minuman</option>
-                </select>
-            </div>
+        @media (max-width: 900px) {
+            .stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
 
-            <div class="form-group">
-                <label>Harga Beli</label>
-                <input type="number" id="purchasePrice" min="0" required>
-            </div>
-
-            <div class="form-group">
-                <label>Harga Jual</label>
-                <input type="number" id="sellingPrice" min="0" required>
-            </div>
-
-            <div class="form-group full">
-                <label>Stok Awal (Demo)</label>
-                <input type="number" id="itemStock" min="0" required>
-            </div>
-
-            <div class="modal-footer">
-
-                <button type="button" class="cancel-btn" onclick="closeModal()">
-                    Batal
-                </button>
-
-                <button type="submit" class="primary-btn">
-                    Simpan Demo
-                </button>
-
-            </div>
-
-        </form>
-
-    </div>
-
-</div>
-
-<script>
-    const modal = document.getElementById('itemModal');
-    const form = document.getElementById('itemForm');
-    const table = document.getElementById('itemTable');
-
-    function openModal() {
-        form.reset();
-        modal.hidden = false;
-    }
-
-    function closeModal() {
-        modal.hidden = true;
-    }
-
-    function escapeHtml(value) {
-        return String(value).replace(/[&<>"']/g, function (char) {
-            return {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#39;'
-            }[char];
-        });
-    }
-
-    function refreshTable() {
-        const rows = [...table.querySelectorAll('tr')];
-
-        const search = document
-            .getElementById('searchItem')
-            .value.toLowerCase();
-
-        const category = document
-            .getElementById('categoryFilter')
-            .value;
-
-        let visible = 0;
-
-        rows.forEach((row, index) => {
-            const matchesSearch =
-                row.innerText.toLowerCase().includes(search);
-
-            const matchesCategory =
-                !category || row.dataset.category === category;
-
-            const show = matchesSearch && matchesCategory;
-
-            row.style.display = show ? '' : 'none';
-
-            if (show) {
-                visible++;
+        @media (max-width: 600px) {
+            .stats {
+                grid-template-columns: 1fr;
             }
 
-            row.cells[0].textContent = index + 1;
-        });
+            .item-heading {
+                align-items: stretch;
+            }
 
-        document.getElementById('totalItems').textContent = rows.length;
-        document.getElementById('visibleItems').textContent = visible;
+            .item-heading .primary-btn {
+                width: 100%;
+            }
 
-        const categories = new Set(
-            rows.map(row => row.dataset.category)
-        );
+            .filter-form {
+                flex-direction: column;
+            }
 
-        document.getElementById('totalCategories').textContent =
-            categories.size;
+            .filter-form input,
+            .filter-form select,
+            .filter-form button,
+            .filter-form a {
+                width: 100%;
+            }
 
-        document.getElementById('resultInfo').textContent =
-            ` | Menampilkan ${visible} dari ${rows.length} barang.`;
-    }
-
-    document.getElementById('searchItem')
-        .addEventListener('input', refreshTable);
-
-    document.getElementById('categoryFilter')
-        .addEventListener('change', refreshTable);
-
-    form.addEventListener('submit', function (event) {
-        event.preventDefault();
-
-        const code = document.getElementById('itemCode').value.trim();
-        const barcode = document.getElementById('itemBarcode').value.trim();
-        const name = document.getElementById('itemName').value.trim();
-        const unit = document.getElementById('itemUnit').value.trim();
-        const category = document.getElementById('itemCategory').value;
-
-        const purchase = document.getElementById('purchasePrice').value;
-        const selling = document.getElementById('sellingPrice').value;
-        const stock = document.getElementById('itemStock').value;
-
-        const duplicateCode = [...table.querySelectorAll('tr')]
-            .some(row => row.querySelector('.item-code')
-                .textContent.trim().toLowerCase() === code.toLowerCase());
-
-        if (duplicateCode) {
-            alert('Kode barang sudah digunakan.');
-            return;
+            .pagination {
+                align-items: flex-start;
+                flex-direction: column;
+            }
         }
+    </style>
 
-        const values = [
-            code, barcode, name, unit,
-            purchase, selling, stock
-        ];
+    <div class="item-page">
 
-        if (values.some(value => value === '') ||
-            Number(purchase) < 0 ||
-            Number(selling) < 0 ||
-            Number(stock) < 0) {
-            alert('Periksa kembali data barang.');
-            return;
-        }
+        @if(session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
 
-        const row = document.createElement('tr');
-        row.dataset.category = category;
+        @if($errors->any())
+            <div class="alert alert-error">
+                Ada data yang belum valid. Silakan periksa kembali form.
+            </div>
+        @endif
 
-        row.innerHTML = `
-            <td></td>
-            <td>
-                <div class="item-name">${escapeHtml(name)}</div>
-                <div class="item-code">${escapeHtml(code)}</div>
-            </td>
-            <td>${escapeHtml(barcode || '-')}</td>
-            <td>${escapeHtml(unit)}</td>
-            <td>${Number(purchase)}</td>
-            <td>${Number(selling)}</td>
-            <td><span class="stock-badge">${Number(stock)}</span></td>
-            <td>${escapeHtml(category)}</td>
-            <td>
-                <button class="delete-btn" onclick="deleteItem(this)">
-                    Hapus
-                </button>
-            </td>
-        `;
+        <div class="item-heading">
+            <div>
+                <p>Kelola data barang dan informasi harga toko.</p>
+            </div>
 
-        table.appendChild(row);
+            @if(auth()->user()->hasPermission('master-item', 'create'))
+                <a href="{{ route('master-barang.create') }}" class="primary-btn">
+                    + Tambah Barang
+                </a>
+            @endif
+        </div>
 
-        closeModal();
-        refreshTable();
+        <div class="stats">
+            <div class="stat">
+                <small>Total Barang</small>
+                <strong>{{ number_format($totalItems) }}</strong>
+            </div>
 
-        alert('Barang berhasil ditambahkan ke daftar demo.');
-    });
+            <div class="stat">
+                <small>Masih Dijual</small>
+                <strong>{{ number_format($saleableItems) }}</strong>
+            </div>
 
-    function deleteItem(button) {
-        if (!confirm('Hapus barang dari daftar demo?')) {
-            return;
-        }
+            <div class="stat">
+                <small>Tidak Dijual</small>
+                <strong>{{ number_format($inactiveItems) }}</strong>
+            </div>
+        </div>
 
-        button.closest('tr').remove();
-        refreshTable();
-    }
+        <div class="panel">
 
-    modal.addEventListener('click', function (event) {
-        if (event.target === modal) {
-            closeModal();
-        }
-    });
+            <div class="toolbar">
+                <form method="GET"
+                    action="{{ route('master-barang.index') }}"
+                    class="filter-form">
 
-    refreshTable();
-</script>
+                    <input
+                        type="search"
+                        name="search"
+                        value="{{ $filters['search'] ?? '' }}"
+                        placeholder="Cari kode, nama, atau barcode..."
+                    >
+
+                    <select name="category">
+                        <option value="">Semua Jenis</option>
+
+                        @foreach($categories as $category)
+                            <option
+                                value="{{ $category }}"
+                                @selected(($filters['category'] ?? '') === $category)
+                            >
+                                {{ $category }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <button type="submit" class="primary-btn">
+                        Cari
+                    </button>
+
+                    <a href="{{ route('master-barang.index') }}" class="secondary-btn">
+                        Reset
+                    </a>
+                </form>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>NO</th>
+                            <th>KODE / NAMA ITEM</th>
+                            <th>TIPE</th>
+                            <th>JENIS</th>
+                            <th>MEREK</th>
+                            <th>SATUAN</th>
+                            <th>HARGA POKOK</th>
+                            <th>HARGA JUAL</th>
+                            <th>STOK MINIMUM</th>
+                            <th>STATUS JUAL</th>
+                            <th>AKSI</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @forelse($items as $index => $item)
+                            <tr>
+                                <td>{{ $items->firstItem() + $index }}</td>
+
+                                <td>
+                                    <div class="item-name">{{ $item->name }}</div>
+                                    <div class="item-code">{{ $item->code }}</div>
+                                </td>
+
+                                <td>{{ $item->item_type }}</td>
+                                <td>{{ $item->category ?: '-' }}</td>
+                                <td>{{ $item->brand ?: '-' }}</td>
+                                <td>{{ $item->base_unit }}</td>
+
+                                <td>
+                                    {{ $item->currency }}
+                                    {{ number_format((float) $item->cost_price, 2, ',', '.') }}
+                                </td>
+
+                                <td>
+                                    {{ $item->currency }}
+                                    {{ number_format((float) $item->selling_price, 2, ',', '.') }}
+                                </td>
+
+                                @php
+                                    $minStockDisplay = number_format(
+                                        (float) $item->min_stock,
+                                        3,
+                                        ',',
+                                        '.'
+                                    );
+
+                                    $minStockDisplay = rtrim(
+                                        rtrim($minStockDisplay, '0'),
+                                        ','
+                                    );
+                                @endphp
+
+                                <td>{{ $minStockDisplay }}</td>
+
+                                <td>
+                                    @if($item->is_for_sale)
+                                        <span class="status status-active">
+                                            Dijual
+                                        </span>
+                                    @else
+                                        <span class="status status-inactive">
+                                            Tidak Dijual
+                                        </span>
+                                    @endif
+                                </td>
+
+                                <td>
+                                    <div class="actions">
+                                        @if(auth()->user()->hasPermission('master-item', 'update'))
+                                            <a
+                                                href="{{ route('master-barang.edit', $item) }}"
+                                                class="secondary-btn"
+                                            >
+                                                Edit
+                                            </a>
+                                        @endif
+
+                                        @if(auth()->user()->hasPermission('master-item', 'delete'))
+                                            <form
+                                                method="POST"
+                                                action="{{ route('master-barang.destroy', $item) }}"
+                                                onsubmit="return confirm('Hapus barang ini?')"
+                                            >
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="danger-btn">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="11">
+                                    <div class="empty-state">
+                                        Belum ada data barang. Tambahkan barang pertama.
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if($items->hasPages())
+                <div class="pagination">
+                    <span>
+                        Halaman {{ $items->currentPage() }} dari {{ $items->lastPage() }}
+                        · Total {{ $items->total() }} barang
+                    </span>
+
+                    <div class="pagination-links">
+                        @if($items->onFirstPage())
+                            <span class="disabled">Sebelumnya</span>
+                        @else
+                            <a href="{{ $items->previousPageUrl() }}">
+                                Sebelumnya
+                            </a>
+                        @endif
+
+                        @if($items->hasMorePages())
+                            <a href="{{ $items->nextPageUrl() }}">
+                                Berikutnya
+                            </a>
+                        @else
+                            <span class="disabled">Berikutnya</span>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
+        </div>
+    </div>
 
 @endsection
