@@ -1,20 +1,45 @@
-
 <?php
 
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'dashboard')->name('dashboard');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [
+        AuthenticatedSessionController::class,
+        'create'
+    ])->name('login');
 
-Route::get('/modul/{slug}', function (string $slug) {
+    Route::post('/login', [
+        AuthenticatedSessionController::class,
+        'store'
+    ])->middleware('throttle:5,1')->name('login.store');
+});
 
-    $modules = config('ipos');
+Route::middleware('auth')->group(function () {
 
-    abort_unless(isset($modules[$slug]), 404);
+    Route::post('/logout', [
+        AuthenticatedSessionController::class,
+        'destroy'
+    ])->name('logout');
 
-    return view('module', [
-        'module' => $modules[$slug],
-    ]);
+    Route::view('/', 'dashboard')->name('dashboard');
 
-})->name('module.show');
 
-Route::view('/master-barang', 'master-barang')->name('master-barang.index');
+    Route::get('/modul/{slug}', function (string $slug) {
+        $modules = config('ipos');
+
+        abort_unless(isset($modules[$slug]), 404);
+
+        return view('module', [
+            'module' => $modules[$slug],
+        ]);
+
+    })->middleware('module.permission:route,view')
+        ->name('module.show');
+
+
+
+    Route::view('/master-barang', 'master-barang')
+        ->middleware('module.permission:master-item,view')
+        ->name('master-barang.index');
+});

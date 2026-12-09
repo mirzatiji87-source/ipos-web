@@ -287,6 +287,56 @@
             overflow: hidden;
         }
 
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: auto;
+        }
+
+        .user-meta {
+            display: flex;
+            flex-direction: column;
+            text-align: right;
+            gap: 3px;
+        }
+
+        .user-meta strong {
+            color: #263445;
+            font-size: 12px;
+        }
+
+        .user-meta span {
+            color: #64748b;
+            font-size: 10px;
+        }
+
+        .logout-button {
+            padding: 9px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            color: #334155;
+            background: white;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            background: #f1f5f9;
+        }
+
+        @media (max-width: 680px) {
+            .user-meta {
+                display: none;
+            }
+
+            .logout-button {
+                padding: 8px 10px;
+            }
+        }
+
+
         @media(max-width: 900px) {
             .card-grid {
                 grid-template-columns: repeat(2, 1fr);
@@ -524,9 +574,24 @@
                     <h1>@yield('page_heading', 'Dashboard')</h1>
                 </div>
 
-                <div class="topbar-status">
-                    Mode Pengembangan
+
+                <div class="topbar-actions">
+
+                    <div class="user-meta">
+                        <strong>{{ auth()->user()->name }}</strong>
+                        <span>{{ auth()->user()->role }}</span>
+                    </div>
+
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+
+                        <button type="submit" class="logout-button">
+                            Keluar
+                        </button>
+                    </form>
+
                 </div>
+
 
             </header>
 
