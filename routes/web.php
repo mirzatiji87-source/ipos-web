@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ItemController;
+use App\Http\Controllers\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -81,4 +82,49 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('item')
         ->middleware('module.permission:master-item,delete')
         ->name('master-barang.destroy');
+    // Master Supplier
+    Route::get('/suppliers', [
+        SupplierController::class,
+        'index',
+    ])
+        ->middleware('module.permission:master-supplier,view')
+        ->name('suppliers.index');
+
+    Route::get('/suppliers/create', [
+        SupplierController::class,
+        'create',
+    ])
+        ->middleware('module.permission:master-supplier,create')
+        ->name('suppliers.create');
+
+    Route::post('/suppliers', [
+        SupplierController::class,
+        'store',
+    ])
+        ->middleware('module.permission:master-supplier,create')
+        ->name('suppliers.store');
+
+    Route::get('/suppliers/{supplier}/edit', [
+        SupplierController::class,
+        'edit',
+    ])
+        ->whereNumber('supplier')
+        ->middleware('module.permission:master-supplier,update')
+        ->name('suppliers.edit');
+
+    Route::put('/suppliers/{supplier}', [
+        SupplierController::class,
+        'update',
+    ])
+        ->whereNumber('supplier')
+        ->middleware('module.permission:master-supplier,update')
+        ->name('suppliers.update');
+
+    Route::delete('/suppliers/{supplier}', [
+        SupplierController::class,
+        'destroy',
+    ])
+        ->whereNumber('supplier')
+        ->middleware('module.permission:master-supplier,delete')
+        ->name('suppliers.destroy');
 });

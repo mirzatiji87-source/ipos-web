@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', $module['title'] . ' | iPos Web')
@@ -6,6 +5,19 @@
 @section('page_heading', $module['title'])
 
 @section('content')
+
+    <style>
+        .feature-link {
+            display: block;
+            color: inherit;
+            text-decoration: none;
+            transition: background .2s ease;
+        }
+
+        .feature-link:hover {
+            background: #f1f5f9;
+        }
+    </style>
 
     <p class="page-description">
         {{ $module['description'] }}
@@ -17,16 +29,31 @@
 
         @foreach($module['items'] as $index => $item)
 
-            <div class="feature-item"
-                 id="feature-{{ $index }}">
+            @if(
+                    $module['title'] === 'Master Data'
+                    && $item === 'Supplier'
+                    && auth()->user()->hasPermission('master-supplier', 'view')
+                )
 
-                {{ $item }}
+                <a href="{{ route('suppliers.index') }}" class="feature-item feature-link" id="feature-{{ $index }}">
+                    {{ $item }}
 
-                <small>
-                    Antarmuka dalam tahap pengembangan
-                </small>
+                    <small>
+                        Kelola data Supplier
+                    </small>
+                </a>
 
-            </div>
+            @else
+
+                <div class="feature-item" id="feature-{{ $index }}">
+                    {{ $item }}
+
+                    <small>
+                        Antarmuka dalam tahap pengembangan
+                    </small>
+                </div>
+
+            @endif
 
         @endforeach
 
