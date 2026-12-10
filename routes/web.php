@@ -3,6 +3,9 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\UnitController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -127,4 +130,38 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('supplier')
         ->middleware('module.permission:master-supplier,delete')
         ->name('suppliers.destroy');
+
+    // Master sederhana: Jenis, Satuan, Pelanggan
+    $crud = function (string $uri, string $name, string $controller, string $module): void {
+        Route::get("/{$uri}", [$controller, 'index'])
+            ->middleware("module.permission:{$module},view")
+            ->name("{$name}.index");
+
+        Route::get("/{$uri}/create", [$controller, 'create'])
+            ->middleware("module.permission:{$module},create")
+            ->name("{$name}.create");
+
+        Route::post("/{$uri}", [$controller, 'store'])
+            ->middleware("module.permission:{$module},create")
+            ->name("{$name}.store");
+
+        Route::get("/{$uri}/{id}/edit", [$controller, 'edit'])
+            ->whereNumber('id')
+            ->middleware("module.permission:{$module},update")
+            ->name("{$name}.edit");
+
+        Route::put("/{$uri}/{id}", [$controller, 'update'])
+            ->whereNumber('id')
+            ->middleware("module.permission:{$module},update")
+            ->name("{$name}.update");
+
+        Route::delete("/{$uri}/{id}", [$controller, 'destroy'])
+            ->whereNumber('id')
+            ->middleware("module.permission:{$module},delete")
+            ->name("{$name}.destroy");
+    };
+
+    $crud('jenis', 'categories', CategoryController::class, 'master-category');
+    $crud('satuan', 'units', UnitController::class, 'master-unit');
+    $crud('pelanggan', 'customers', CustomerController::class, 'master-customer');
 });

@@ -8,9 +8,9 @@ return [
         'items' => [
             'Master Item / Barang',
             'Supplier',
-            'Pelanggan dan Grup Pelanggan',
-            'Sales',
-            'Satuan dan Jenis',
+            'Pelanggan',
+            'Satuan',
+            'Jenis',
             'Bank dan Gudang',
             'Multi Satuan',
             'Multi Harga Jual',

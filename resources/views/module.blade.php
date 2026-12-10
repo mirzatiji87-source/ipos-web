@@ -29,17 +29,20 @@
 
         @foreach($module['items'] as $index => $item)
 
-            @if(
-                    $module['title'] === 'Master Data'
-                    && $item === 'Supplier'
-                    && auth()->user()->hasPermission('master-supplier', 'view')
-                )
+            @php
+                $link = (config('ipos_links', []))[
+                    request()->route('slug') . '|' . $item
+                ] ?? null;
+            @endphp
 
-                <a href="{{ route('suppliers.index') }}" class="feature-item feature-link" id="feature-{{ $index }}">
+            @if($link && auth()->user()->hasPermission($link['permission'], 'view'))
+
+                <a href="{{ route($link['route']) }}" class="feature-item feature-link" id="feature-{{ $index }}">
+
                     {{ $item }}
 
                     <small>
-                        Kelola data Supplier
+                        Buka halaman {{ $item }}
                     </small>
                 </a>
 
@@ -56,7 +59,6 @@
             @endif
 
         @endforeach
-
     </div>
 
     <div class="notice">

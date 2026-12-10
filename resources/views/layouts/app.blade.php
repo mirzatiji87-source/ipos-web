@@ -523,18 +523,18 @@
                             @foreach($module['items'] as $index => $item)
 
 
-                                @if($slug === 'master-data' && $index === 0)
+                                @php
+                                    $link = (config('ipos_links', []))[$slug . '|' . $item] ?? null;
+                                @endphp
 
-                                    <a href="{{ route('master-barang.index') }}">
+                                @if($link && auth()->user()->hasPermission($link['permission'], 'view'))
+                                    <a href="{{ route($link['route']) }}">
                                         {{ $item }}
                                     </a>
-
                                 @else
-
                                     <a href="{{ route('module.show', $slug) }}#feature-{{ $index }}">
                                         {{ $item }}
                                     </a>
-
                                 @endif
 
 
