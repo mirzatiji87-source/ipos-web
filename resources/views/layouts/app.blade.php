@@ -473,6 +473,20 @@
             }
         }
 
+        .nav-subheading {
+            padding: 12px 12px 6px;
+            color: #7f96b1;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .7px;
+            text-transform: uppercase;
+        }
+
+        .nav-subheading:not(:first-child) {
+            border-top: 1px solid #304158;
+            margin-top: 5px;
+        }
+
 
 
         /* MOBILE NAVIGATION */
@@ -520,25 +534,81 @@
 
                         <div class="sub-menu">
 
-                            @foreach($module['items'] as $index => $item)
+                            @if($slug === 'master-data' && isset($module['groups']))
 
+                                @foreach($module['groups'] as $groupTitle => $groupItems)
 
-                                @php
-                                    $link = (config('ipos_links', []))[$slug . '|' . $item] ?? null;
-                                @endphp
+                                    @php
+                                        $groupIndex = $loop->index;
+                                    @endphp
 
-                                @if($link && auth()->user()->hasPermission($link['permission'], 'view'))
-                                    <a href="{{ route($link['route']) }}">
-                                        {{ $item }}
-                                    </a>
-                                @else
-                                    <a href="{{ route('module.show', $slug) }}#feature-{{ $index }}">
-                                        {{ $item }}
-                                    </a>
-                                @endif
+                                    <div class="nav-subheading">
+                                        {{ $groupTitle }}
+                                    </div>
 
+                                    @foreach($groupItems as $index => $item)
 
-                            @endforeach
+                                        @php
+                                            $link = (config('ipos_links', []))[
+                                                $slug . '|' . $item
+                                            ] ?? null;
+
+                                            $action = $link['action'] ?? 'view';
+
+                                            $featureId = 'feature-' . $groupIndex . '-' . $index;
+                                        @endphp
+
+                                        @if($link && auth()->user()->hasPermission($link['permission'], $action))
+
+                                            <a href="{{ route($link['route']) }}">
+                                                {{ $item }}
+                                            </a>
+
+                                        @else
+
+                                            <a href="{{ route('module.show', $slug) }}#{{ $featureId }}">
+                                                {{ $item }}
+                                            </a>
+
+                                        @endif
+
+                                    @endforeach
+
+                                @endforeach
+
+                            @else
+
+                                {{-- Menu modul lain tetap menggunakan pola sebelumnya --}}
+                                @foreach($module['items'] as $index => $item)
+
+                                    @php
+                                        $link = (config('ipos_links', []))[
+                                            $slug . '|' . $item
+                                        ] ?? null;
+                                    @endphp
+
+                                    @if(
+                                            $link && auth()->user()->hasPermission(
+                                                $link['permission'],
+                                                $link['action'] ?? 'view'
+                                            )
+                                        )
+
+                                        <a href="{{ route($link['route']) }}">
+                                            {{ $item }}
+                                        </a>
+
+                                    @else
+
+                                        <a href="{{ route('module.show', $slug) }}#feature-{{ $index }}">
+                                            {{ $item }}
+                                        </a>
+
+                                    @endif
+
+                                @endforeach
+
+                            @endif
 
                         </div>
 

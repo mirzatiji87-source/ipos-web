@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Item extends Model
 {
@@ -20,12 +22,19 @@ class Item extends Model
         'item_type',
         'code',
         'name',
+
+        // Relasi master data.
+        'category_id',
+        'unit_id',
+
+        // Kolom lama dipertahankan sementara.
         'category',
+        'base_unit',
+
         'brand',
         'currency',
         'rack',
         'warehouse',
-        'base_unit',
         'barcode',
         'cost_price',
         'selling_price',
@@ -46,5 +55,19 @@ class Item extends Model
             'has_serial' => 'boolean',
             'earns_points' => 'boolean',
         ];
+    }
+
+    public function categoryMaster(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    public function unitMaster(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class, 'unit_id');
+    }
+    public function prices(): HasMany
+    {
+        return $this->hasMany(ItemPrice::class);
     }
 }

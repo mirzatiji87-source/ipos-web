@@ -2,16 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Item;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-/**
- * Dasar untuk master data sederhana (kode + nama),
- * misalnya Jenis dan Satuan.
- */
 abstract class SimpleMasterController extends Controller
 {
     /**
@@ -22,8 +19,7 @@ abstract class SimpleMasterController extends Controller
     abstract protected function modelClass(): string;
 
     /**
-     * Pengaturan tampilan dan routing:
-     * title, route, module, table.
+     * Pengaturan tampilan dan routing.
      */
     abstract protected function config(): array;
 
@@ -103,6 +99,25 @@ abstract class SimpleMasterController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         $record = $this->modelClass()::findOrFail($id);
+
+        $foreignKey = $this->config()['item_foreign_key'] ?? null;
+
+        // Cek apakah master masih digunakan oleh barang,
+        // termasuk barang yang sudah di-soft-delete.
+        if (
+            $foreignKey &&
+            Item::withTrashed()
+                ->where($foreignKey, $record->getKey())
+                ->exists()
+        ) {
+            return redirect()
+                ->route($this->config()['route'] . '.index')
+                ->with(
+                    'error',
+                    $this->config()['title'] .
+                    ' tidak bisa dihapus karena masih digunakan oleh data barang.'
+                );
+        }
 
         $record->delete();
 

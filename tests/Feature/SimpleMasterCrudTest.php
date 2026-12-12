@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Item;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,14 @@ class SimpleMasterCrudTest extends TestCase
         return [
             'jenis' => ['categories', 'categories'],
             'satuan' => ['units', 'units'],
+        ];
+    }
+
+    public static function masterRelations(): array
+    {
+        return [
+            'jenis' => ['categories', 'category_id'],
+            'satuan' => ['units', 'unit_id'],
         ];
     }
 
@@ -40,6 +49,37 @@ class SimpleMasterCrudTest extends TestCase
             'name' => $name,
             'created_at' => now(),
             'updated_at' => now(),
+        ]);
+    }
+
+    private function createItemReferencing(
+        int $categoryId,
+        int $unitId
+    ): Item {
+        return Item::create([
+            'item_type' => 'INV',
+            'code' => 'ITEM-MASTER-001',
+            'name' => 'Barang Master Test',
+
+            'category_id' => $categoryId,
+            'unit_id' => $unitId,
+
+            // Kolom lama tetap disinkronkan.
+            'category' => 'MKN',
+            'base_unit' => 'PCS',
+
+            'brand' => 'Test Brand',
+            'currency' => 'IDR',
+            'rack' => 'R-01',
+            'warehouse' => 'UTM',
+            'barcode' => 'MASTER-TEST-001',
+            'cost_price' => 1000,
+            'selling_price' => 1500,
+            'min_stock' => 0,
+            'is_for_sale' => true,
+            'has_serial' => false,
+            'earns_points' => false,
+            'description' => 'Barang untuk pengujian relasi.',
         ]);
     }
 
@@ -158,6 +198,84 @@ class SimpleMasterCrudTest extends TestCase
             ->assertOk()
             ->assertSee('Beta Pencarian')
             ->assertDontSee('Alpha Pencarian');
+    }
+
+    #[DataProvider('masterRelations')]
+    public function test_master_used_by_active_item_cannot_be_deleted(
+        string $table,
+        string $foreignKey
+    ): void {
+        $masterId = $this->insertRecord(
+            $table,
+            'MASTER-001',
+            'Master Test'
+        );
+
+        $categoryId = $foreignKey === 'category_id'
+            ? $masterId
+            : $this->insertRecord('categories', 'MKN', 'Makanan');
+
+        $unitId = $foreignKey === 'unit_id'
+            ? $masterId
+            : $this->insertRecord('units', 'PCS', 'Pieces');
+
+        $item = $this->createItemReferencing($categoryId, $unitId);
+
+        $response = $this->actingAs($this->createAdministrator())
+            ->delete(route($table . '.destroy', $masterId));
+
+        $response->assertRedirect(route($table . '.index'));
+        $response->assertSessionHas('error');
+
+        $this->assertDatabaseHas($table, [
+            'id' => $masterId,
+            'deleted_at' => null,
+        ]);
+
+        $this->assertDatabaseHas('items', [
+            'id' => $item->id,
+            'deleted_at' => null,
+        ]);
+    }
+
+    #[DataProvider('masterRelations')]
+    public function test_master_used_by_soft_deleted_item_cannot_be_deleted(
+        string $table,
+        string $foreignKey
+    ): void {
+        $masterId = $this->insertRecord(
+            $table,
+            'MASTER-002',
+            'Master Test Soft Delete'
+        );
+
+        $categoryId = $foreignKey === 'category_id'
+            ? $masterId
+            : $this->insertRecord('categories', 'MKN', 'Makanan');
+
+        $unitId = $foreignKey === 'unit_id'
+            ? $masterId
+            : $this->insertRecord('units', 'PCS', 'Pieces');
+
+        $item = $this->createItemReferencing($categoryId, $unitId);
+
+        // Simulasikan barang yang sudah dihapus.
+        $item->delete();
+
+        $response = $this->actingAs($this->createAdministrator())
+            ->delete(route($table . '.destroy', $masterId));
+
+        $response->assertRedirect(route($table . '.index'));
+        $response->assertSessionHas('error');
+
+        $this->assertDatabaseHas($table, [
+            'id' => $masterId,
+            'deleted_at' => null,
+        ]);
+
+        $this->assertSoftDeleted('items', [
+            'id' => $item->id,
+        ]);
     }
 
     #[DataProvider('masters')]

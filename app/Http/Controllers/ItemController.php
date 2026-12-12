@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Item;
+use App\Models\Unit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -14,10 +16,15 @@ class ItemController extends Controller
     {
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
-            'category' => ['nullable', 'string', 'max:100'],
+            'category_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('categories', 'id')->whereNull('deleted_at'),
+            ],
         ]);
 
-        $query = Item::query();
+        $query = Item::query()
+            ->with(['categoryMaster', 'unitMaster']);
 
         if (!empty($filters['search'])) {
             $search = $filters['search'];
@@ -29,8 +36,8 @@ class ItemController extends Controller
             });
         }
 
-        if (!empty($filters['category'])) {
-            $query->where('category', $filters['category']);
+        if (!empty($filters['category_id'])) {
+            $query->where('category_id', $filters['category_id']);
         }
 
         return view('master-barang', [
@@ -46,10 +53,7 @@ class ItemController extends Controller
             'inactiveItems' => Item::where('is_for_sale', false)
                 ->count(),
 
-            'categories' => Item::whereNotNull('category')
-                ->distinct()
-                ->orderBy('category')
-                ->pluck('category'),
+            'categories' => Category::orderBy('code')->get(),
 
             'filters' => $filters,
         ]);
@@ -59,6 +63,8 @@ class ItemController extends Controller
     {
         return view('master-barang-form', [
             'item' => new Item(),
+            'categories' => Category::orderBy('code')->get(),
+            'units' => Unit::orderBy('code')->get(),
         ]);
     }
 
@@ -79,7 +85,11 @@ class ItemController extends Controller
 
     public function edit(Item $item): View
     {
-        return view('master-barang-form', compact('item'));
+        return view('master-barang-form', [
+            'item' => $item,
+            'categories' => Category::orderBy('code')->get(),
+            'units' => Unit::orderBy('code')->get(),
+        ]);
     }
 
     public function update(
@@ -133,10 +143,20 @@ class ItemController extends Controller
 
             'name' => ['required', 'string', 'max:150'],
 
-            'category' => ['nullable', 'string', 'max:100'],
+            'category_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('categories', 'id')->whereNull('deleted_at'),
+            ],
+
+            'unit_id' => [
+                'required',
+                'integer',
+                Rule::exists('units', 'id')->whereNull('deleted_at'),
+            ],
+
             'brand' => ['nullable', 'string', 'max:100'],
 
-            // Mata uang hanya boleh IDR.
             'currency' => [
                 'required',
                 'string',
@@ -145,8 +165,6 @@ class ItemController extends Controller
 
             'rack' => ['nullable', 'string', 'max:60'],
             'warehouse' => ['nullable', 'string', 'max:60'],
-
-            'base_unit' => ['required', 'string', 'max:30'],
 
             'barcode' => [
                 'nullable',
@@ -172,13 +190,23 @@ class ItemController extends Controller
         Request $request
     ): array {
         $data['code'] = strtoupper(trim($data['code']));
-
-        // Tetapkan mata uang ke IDR.
         $data['currency'] = 'IDR';
 
         $data['barcode'] = filled($data['barcode'] ?? null)
             ? trim($data['barcode'])
             : null;
+
+        // Pertahankan kolom teks lama selama masa transisi.
+        $category = filled($data['category_id'] ?? null)
+            ? Category::whereNull('deleted_at')
+                ->findOrFail($data['category_id'])
+            : null;
+
+        $unit = Unit::whereNull('deleted_at')
+            ->findOrFail($data['unit_id']);
+
+        $data['category'] = $category?->code;
+        $data['base_unit'] = $unit->code;
 
         $data['is_for_sale'] = $request->boolean('is_for_sale');
         $data['has_serial'] = $request->boolean('has_serial');
@@ -194,7 +222,6 @@ class ItemController extends Controller
                 trim((string) $request->input('code'))
             ),
 
-            // Abaikan input mata uang dari pengguna.
             'currency' => 'IDR',
 
             'barcode' => filled($request->input('barcode'))

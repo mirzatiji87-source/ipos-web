@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Master Barang | iPos Web')
@@ -336,26 +335,17 @@
         <div class="panel">
 
             <div class="toolbar">
-                <form method="GET"
-                    action="{{ route('master-barang.index') }}"
-                    class="filter-form">
+                <form method="GET" action="{{ route('master-barang.index') }}" class="filter-form">
 
-                    <input
-                        type="search"
-                        name="search"
-                        value="{{ $filters['search'] ?? '' }}"
-                        placeholder="Cari kode, nama, atau barcode..."
-                    >
+                    <input type="search" name="search" value="{{ $filters['search'] ?? '' }}"
+                        placeholder="Cari kode, nama, atau barcode...">
 
-                    <select name="category">
+                    <select name="category_id">
                         <option value="">Semua Jenis</option>
 
                         @foreach($categories as $category)
-                            <option
-                                value="{{ $category }}"
-                                @selected(($filters['category'] ?? '') === $category)
-                            >
-                                {{ $category }}
+                            <option value="{{ $category->id }}" @selected((string) ($filters['category_id'] ?? '') === (string) $category->id)>
+                                {{ $category->code }} - {{ $category->name }}
                             </option>
                         @endforeach
                     </select>
@@ -399,9 +389,15 @@
                                 </td>
 
                                 <td>{{ $item->item_type }}</td>
-                                <td>{{ $item->category ?: '-' }}</td>
+                                <td>
+                                    @if($item->categoryMaster)
+                                        {{ $item->categoryMaster->code }} - {{ $item->categoryMaster->name }}
+                                    @else
+                                        {{ $item->category ?: '-' }}
+                                    @endif
+                                </td>
                                 <td>{{ $item->brand ?: '-' }}</td>
-                                <td>{{ $item->base_unit }}</td>
+                                <td>{{ $item->unitMaster?->code ?? $item->base_unit ?? '-' }}</td>
 
                                 <td>
                                     {{ $item->currency }}
@@ -444,20 +440,14 @@
                                 <td>
                                     <div class="actions">
                                         @if(auth()->user()->hasPermission('master-item', 'update'))
-                                            <a
-                                                href="{{ route('master-barang.edit', $item) }}"
-                                                class="secondary-btn"
-                                            >
+                                            <a href="{{ route('master-barang.edit', $item) }}" class="secondary-btn">
                                                 Edit
                                             </a>
                                         @endif
 
                                         @if(auth()->user()->hasPermission('master-item', 'delete'))
-                                            <form
-                                                method="POST"
-                                                action="{{ route('master-barang.destroy', $item) }}"
-                                                onsubmit="return confirm('Hapus barang ini?')"
-                                            >
+                                            <form method="POST" action="{{ route('master-barang.destroy', $item) }}"
+                                                onsubmit="return confirm('Hapus barang ini?')">
                                                 @csrf
                                                 @method('DELETE')
 

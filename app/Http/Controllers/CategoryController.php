@@ -18,6 +18,7 @@ class CategoryController extends SimpleMasterController
             'route' => 'categories',
             'module' => 'master-category',
             'table' => 'categories',
+            'item_foreign_key' => 'category_id',
             'description' => 'Jenis dipakai untuk mengelompokkan barang, misalnya Makanan, Minuman, atau ATK.',
             'code_hint' => 'Contoh: MKN',
         ];

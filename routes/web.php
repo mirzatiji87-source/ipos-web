@@ -1,11 +1,25 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\DepartmentWarehouseController;
+use App\Http\Controllers\EMoneyController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\BankController;
+use App\Http\Controllers\BrandController;
 use App\Http\Controllers\UnitController;
+use App\Http\Controllers\SalesController;
+use App\Http\Controllers\SandiController;
+use App\Http\Controllers\RegionController;
+use App\Http\Controllers\SubRegionController;
+use App\Http\Controllers\CustomerGroupController;
+use App\Http\Controllers\PointSettingController;
+use App\Http\Controllers\StockCardController;
+use App\Http\Controllers\BarcodeController;
+use App\Http\Controllers\ItemPriceSheetController;
+use App\Http\Controllers\DiscountPeriodController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -159,9 +173,108 @@ Route::middleware('auth')->group(function () {
             ->whereNumber('id')
             ->middleware("module.permission:{$module},delete")
             ->name("{$name}.destroy");
+
+        // Master Sandi
+        Route::get('/sandi', [
+            SandiController::class,
+            'index',
+        ])
+            ->middleware('module.permission:master-sandi,view')
+            ->name('sandis.index');
+
+        Route::put('/sandi/{id}', [
+            SandiController::class,
+            'update',
+        ])
+            ->whereNumber('id')
+            ->middleware('module.permission:master-sandi,update')
+            ->name('sandis.update');
+
+        // Pengaturan Point Pelanggan
+        Route::get('/point-pelanggan', [
+            PointSettingController::class,
+            'index',
+        ])
+            ->middleware('module.permission:master-point,view')
+            ->name('point-settings.index');
+
+        Route::put('/point-pelanggan', [
+            PointSettingController::class,
+            'update',
+        ])
+            ->middleware('module.permission:master-point,update')
+            ->name('point-settings.update');
+        // Kartu Stok
+        Route::get('/kartu-stok', [
+            StockCardController::class,
+            'index',
+        ])
+            ->middleware('module.permission:master-stock-card,view')
+            ->name('stock-card.index');
+        // Barcode
+        Route::get('/barcode', [
+            BarcodeController::class,
+            'index',
+        ])
+            ->middleware('module.permission:master-barcode,view')
+            ->name('barcode.index');
+        // Datasheet Harga Jual Item
+        Route::get('/datasheet-harga-item', [
+            ItemPriceSheetController::class,
+            'index',
+        ])
+            ->middleware('module.permission:master-item,view')
+            ->name('item-price-sheet.index');
+
+        Route::post('/datasheet-harga-item/simpan', [
+            ItemPriceSheetController::class,
+            'save',
+        ])
+            ->middleware('module.permission:master-item,update')
+            ->name('item-price-sheet.save');
+
+        Route::get('/datasheet-harga-item/export', [
+            ItemPriceSheetController::class,
+            'export',
+        ])
+            ->middleware('module.permission:master-item,view')
+            ->name('item-price-sheet.export');
+
+        Route::post('/datasheet-harga-item/import', [
+            ItemPriceSheetController::class,
+            'import',
+        ])
+            ->middleware('module.permission:master-item,update')
+            ->name('item-price-sheet.import');
     };
 
     $crud('jenis', 'categories', CategoryController::class, 'master-category');
     $crud('satuan', 'units', UnitController::class, 'master-unit');
     $crud('pelanggan', 'customers', CustomerController::class, 'master-customer');
+    $crud('bank', 'banks', BankController::class, 'master-bank');
+    $crud(
+        'depart-gudang',
+        'department-warehouses',
+        DepartmentWarehouseController::class,
+        'master-department-warehouse'
+    );
+    $crud('e-money', 'e-money', EMoneyController::class, 'master-e-money');
+    $crud('merk', 'brands', BrandController::class, 'master-brand');
+    $crud('sales', 'sales', SalesController::class, 'master-sales');
+    $crud(
+        'grup-pelanggan',
+        'customer-groups',
+        CustomerGroupController::class,
+        'master-customer-group'
+    );
+    $crud('wilayah', 'regions', RegionController::class, 'master-region');
+
+    $crud('sub-wilayah', 'sub-regions', SubRegionController::class, 'master-sub-region');
+    // Disk. Periode / Potongan
+    $crud(
+        'disk-periode',
+        'discount-periods',
+        DiscountPeriodController::class,
+        'master-discount-period'
+    );
 });

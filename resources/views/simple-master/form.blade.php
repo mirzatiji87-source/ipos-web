@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @php
-    $editing = $record->exists;
+$editing = $record->exists;
 @endphp
 
 @section('title', ($editing ? 'Edit' : 'Tambah') . ' ' . $config['title'] . ' | iPos Web')
@@ -10,71 +10,71 @@
 
 @section('content')
 
-    @include('partials.master-styles')
+@include('partials.master-styles')
 
-    <div class="mst-form-panel">
+<div class="mst-form-panel">
 
-        <p class="mst-form-description">
-            {{ $config['description'] }}
-        </p>
+    <p class="mst-form-description">
+        {{ $config['description'] }}
+    </p>
 
-        @if($errors->any())
-            <div class="mst-form-alert">
-                <strong>Periksa kembali input berikut:</strong>
+    @if($errors->any())
+    <div class="mst-form-alert">
+        <strong>Periksa kembali input berikut:</strong>
 
-                <ul style="padding-left: 18px; margin-top: 7px;">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+        <ul style="padding-left: 18px; margin-top: 7px;">
+            @foreach($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+    @endif
 
-        <form method="POST" action="{{ $editing
+    <form method="POST" action="{{ $editing
         ? route($config['route'] . '.update', $record->id)
         : route($config['route'] . '.store') }}">
-            @csrf
+        @csrf
 
-            @if($editing)
-                @method('PUT')
-            @endif
+        @if($editing)
+        @method('PUT')
+        @endif
 
-            <div class="mst-form-grid">
+        <div class="mst-form-grid">
 
-                <div class="mst-field">
-                    <label for="code">Kode {{ $config['title'] }} *</label>
+            <div class="mst-field">
+                <label for="code">Kode {{ $config['title'] }} *</label>
 
-                    <input id="code" name="code" type="text" maxlength="30" required
-                        value="{{ old('code', $record->code) }}" placeholder="{{ $config['code_hint'] }}">
+                <input id="code" name="code" type="text" maxlength="30" required
+                    value="{{ old('code', $record->code) }}" placeholder="{{ $config['code_hint'] ?? 'Masukkan kode' }}">
 
-                    @error('code')
-                        <span class="mst-field-error">{{ $message }}</span>
-                    @enderror
-                </div>
-
-                <div class="mst-field">
-                    <label for="name">Nama {{ $config['title'] }} *</label>
-
-                    <input id="name" name="name" type="text" maxlength="100" required
-                        value="{{ old('name', $record->name) }}" placeholder="Masukkan nama {{ strtolower($config['title']) }}">
-
-                    @error('name')
-                        <span class="mst-field-error">{{ $message }}</span>
-                    @enderror
-                </div>
-
-                <div class="mst-form-actions">
-                    <a href="{{ route($config['route'] . '.index') }}" class="mst-back-btn">
-                        Batal
-                    </a>
-
-                    <button type="submit" class="mst-save-btn">
-                        {{ $editing ? 'Simpan Perubahan' : 'Simpan ' . $config['title'] }}
-                    </button>
-                </div>
-
+                @error('code')
+                <span class="mst-field-error">{{ $message }}</span>
+                @enderror
             </div>
-        </form>
-    </div>
+
+            <div class="mst-field">
+                <label for="name">{{ $config['name_label'] ?? 'Nama ' . $config['title'] }} *</label>
+
+                <input id="name" name="name" type="text" maxlength="100" required
+                    value="{{ old('name', $record->name) }}" placeholder="Masukkan nama {{ strtolower($config['title']) }}">
+
+                @error('name')
+                <span class="mst-field-error">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <div class="mst-form-actions">
+                <a href="{{ route($config['route'] . '.index') }}" class="mst-back-btn">
+                    Batal
+                </a>
+
+                <button type="submit" class="mst-save-btn">
+                    {{ $editing ? 'Simpan Perubahan' : 'Simpan ' . $config['title'] }}
+                </button>
+            </div>
+
+        </div>
+    </form>
+</div>
 
 @endsection

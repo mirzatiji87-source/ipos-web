@@ -18,6 +18,7 @@ class UnitController extends SimpleMasterController
             'route' => 'units',
             'module' => 'master-unit',
             'table' => 'units',
+            'item_foreign_key' => 'unit_id',
             'description' => 'Satuan menentukan ukuran atau unit barang, misalnya PCS, DUS, atau KG.',
             'code_hint' => 'Contoh: PCS',
         ];

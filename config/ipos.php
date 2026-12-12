@@ -1,23 +1,42 @@
 <?php
+$masterDataGroups = [
+    'Data Item' => [
+        'Data Item Baru',
+        'Kartu Stok',
+        'Barcode',
+        'Datasheet Penjualan Item',
+        'Disk Periode',
+        'Daftar Item',
+    ],
+
+    'Data-data' => [
+        'Daftar Supplier',
+        'Daftar Pelanggan',
+        'Daftar Sales',
+        'Grup Pelanggan',
+        'Point Pelanggan',
+        'Wilayah',
+        'Sub Wilayah',
+    ],
+
+    'Data Pendukung' => [
+        'Satuan',
+        'Jenis',
+        'Bank',
+        'Merk',
+        'Depart/Gudang',
+        'Sandi',
+        'E-Money',
+    ],
+];
 
 return [
 
     'master-data' => [
         'title' => 'Master Data',
         'description' => 'Pengelolaan data utama perusahaan.',
-        'items' => [
-            'Master Item / Barang',
-            'Supplier',
-            'Pelanggan',
-            'Satuan',
-            'Jenis',
-            'Bank dan Gudang',
-            'Multi Satuan',
-            'Multi Harga Jual',
-            'Barcode',
-            'Point Pelanggan',
-            'Kartu Stok',
-        ],
+        'groups' => $masterDataGroups,
+        'items' => array_merge(...array_values($masterDataGroups)),
     ],
 
     'pembelian' => [
